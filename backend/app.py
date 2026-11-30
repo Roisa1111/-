@@ -18,6 +18,9 @@ app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024
 cors_origins = os.getenv('CORS_ORIGINS', '*')
 if cors_origins != '*':
     cors_origins = [origin.strip() for origin in cors_origins.split(',') if origin.strip()]
+    frontend_origin = 'https://jiji-zhazha-web.onrender.com'
+    if frontend_origin not in cors_origins:
+        cors_origins.append(frontend_origin)
 CORS(app, resources={r'/api/*': {'origins': cors_origins}, r'/uploads/*': {'origins': cors_origins}})
 UPLOADS.mkdir(exist_ok=True)
 logger = logging.getLogger('jiji-zhazha.deepseek')
@@ -31,6 +34,7 @@ def request_too_large(_error):
 def birds():
     return json.loads(DATA.read_text(encoding='utf-8'))
 
+@app.get('/health')
 @app.get('/api/health')
 def health():
     return jsonify({'status':'ok','service':'叽叽喳喳 API'})
