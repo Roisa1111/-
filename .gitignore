@@ -1,0 +1,23 @@
+# Python environments and caches
+.venv/
+venv/
+**/.venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Frontend dependencies and build output
+node_modules/
+**/node_modules/
+frontend/dist/
+
+# User uploads and local runtime files
+backend/uploads/*
+!backend/uploads/.gitkeep
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
