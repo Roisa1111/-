@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { ArrowUpRight, Bird, Camera, ChevronRight, Compass, Leaf, MapPin, Search, Sparkles, Upload, X } from 'lucide-react'
 import './styles.css'
 
-const API = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '')
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '')
+const API = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`
 const localBirdImages = {
   'little-egret': '/birds/egret.png',
   'black-faced-spoonbill': '/birds/black_faced_spoonbill.png',
