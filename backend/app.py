@@ -98,7 +98,9 @@ def normalize_identification(payload, data):
     bird_id = raw_bird.get('id')
     matched = by_id.get(bird_id)
     status = payload.get('status', 'identified') if isinstance(payload, dict) else 'identified'
-    if status == 'unknown' or not matched:
+    bird_name = str(raw_bird.get('name') or raw_bird.get('chinese_name') or (matched['name'] if matched else '')).strip()
+    english_name = str(raw_bird.get('english_name') or raw_bird.get('english') or raw_bird.get('latin') or (matched['latin'] if matched else '')).strip()
+    if status == 'unknown' or not bird_name:
         matched = None
         status = 'unknown'
 
@@ -106,37 +108,48 @@ def normalize_identification(payload, data):
     candidates = []
     if isinstance(raw_candidates, list):
         for candidate in raw_candidates[:3]:
-            if not isinstance(candidate, dict) or candidate.get('id') not in by_id:
+            if not isinstance(candidate, dict):
                 continue
-            item = by_id[candidate['id']]
+            candidate_name = str(candidate.get('name') or candidate.get('chinese_name') or '').strip()
+            if not candidate_name:
+                continue
+            candidate_id = str(candidate.get('id') or candidate.get('english_name') or candidate_name).strip()
+            item = by_id.get(candidate.get('id'))
             try:
                 confidence = max(0, min(1, float(candidate.get('confidence', 0))))
             except (TypeError, ValueError):
                 confidence = 0
             candidates.append({
-                'id': item['id'],
-                'name': item['name'],
+                'id': candidate_id,
+                'name': candidate_name,
+                'english_name': str(candidate.get('english_name') or candidate.get('english') or candidate.get('latin') or '').strip(),
                 'confidence': confidence,
                 'reason': str(candidate.get('reason', ''))[:240],
                 'data': item,
             })
-    if matched and not any(candidate['id'] == matched['id'] for candidate in candidates):
+    if bird_name and not any(candidate['id'] == (matched['id'] if matched else bird_id or english_name or bird_name) for candidate in candidates):
         try:
             confidence = max(0, min(1, float(raw_bird.get('confidence', 0))))
         except (TypeError, ValueError):
             confidence = 0
         candidates.insert(0, {
-            'id': matched['id'], 'name': matched['name'], 'confidence': confidence,
-            'reason': str(raw_bird.get('reason', ''))[:240], 'data': matched,
+            'id': matched['id'] if matched else (bird_id or english_name or bird_name),
+            'name': matched['name'] if matched else bird_name,
+            'english_name': english_name or (matched.get('latin', '') if matched else ''),
+            'confidence': confidence,
+            'reason': str(raw_bird.get('reason', ''))[:240],
+            'data': matched,
         })
+    result_id = matched['id'] if matched else (bird_id or english_name or bird_name)
     return {
         'status': status,
         'bird': {
-            'id': matched['id'],
-            'name': matched['name'],
-            'confidence': next((c['confidence'] for c in candidates if c['id'] == matched['id']), 0),
+            'id': result_id,
+            'name': matched['name'] if matched else bird_name,
+            'english_name': english_name or (matched.get('latin', '') if matched else ''),
+            'confidence': next((c['confidence'] for c in candidates if c['id'] == result_id), 0),
             'data': matched,
-        } if matched else None,
+        } if bird_name else None,
         'reason': str(payload.get('reason', '图片中的鸟类特征不足以完成可靠识别'))[:500],
         'candidates': candidates[:3],
     }
@@ -157,12 +170,12 @@ def identify():
     data = birds()
     image.seek(0)
     prompt = f'''你是江西鸟类野外识别助手。请只根据图片中可见的真实特征进行判断，不要猜测图片之外的信息。
-候选资料只有以下 8 种鸟类：
+以下是本地鸟类资料，可用于补充已知物种的栖息地和科普信息，但不要把识别结果限制在这份资料内：
 {bird_reference(data)}
 
 请返回严格 JSON，不要 Markdown，不要额外文字：
-{{"status":"identified 或 unknown","bird":{{"id":"候选资料中的 id","confidence":0.0,"reason":"基于羽色、体型、嘴、姿态、栖息环境等可见特征的识别依据"}},"reason":"整体判断说明","candidates":[{{"id":"候选资料中的 id","confidence":0.0,"reason":"该候选与图片特征的匹配依据"}}]}}
-要求：candidates 最多 3 个并按置信度降序；confidence 必须是 0 到 1 的数字；如果看不到鸟、图片不是鸟或无法在候选中可靠判断，status 返回 unknown，bird 返回 null，candidates 可以为空。'''
+{{"status":"identified 或 unknown","bird":{{"id":"稳定的英文名或物种标识","name":"鸟类中文名称","english_name":"鸟类英文名称","confidence":0.0,"reason":"基于羽色、体型、嘴、姿态、栖息环境等可见特征的识别依据"}},"reason":"整体判断说明","candidates":[{{"id":"英文名或物种标识","name":"中文名称","english_name":"英文名称","confidence":0.0,"reason":"该候选与图片特征的匹配依据"}}]}}
+要求：可以返回本地资料以外的鸟类；candidates 最多 3 个并按置信度降序；confidence 必须是 0 到 1 的数字；如果看不到鸟、图片不是鸟或无法可靠判断鸟种，status 返回 unknown，bird 返回 null，candidates 可以为空，不要编造鸟名。'''
     payload = {
         'model': 'deepseek-flash',
         'messages': [{
