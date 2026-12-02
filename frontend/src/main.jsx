@@ -26,9 +26,9 @@ const fallbackBirds = [
   { id:'mandarin-duck', name:'鸳鸯', latin:'Aix galericulata', tag:'溪谷伴侣', short:'温柔成对，喜欢安静的山间溪谷。', image:localBirdImages['mandarin-duck'] }
 ]
 const realBirdSlides = [
-  { id:'little-egret', name:'白鹭', latin:'THE LITTLE EGRET', description:'在浅水边慢慢走，把江西的清晨走成一首诗。', image:'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=1500&q=88', fallback:localBirdImages['little-egret'] },
-  { id:'oriental-stork', name:'东方白鹳', latin:'THE ORIENTAL STORK', description:'黑白羽翼划过湿地上空，是水岸边可靠的守望者。', image:'https://images.unsplash.com/photo-1555169062-013468b47731?auto=format&fit=crop&w=1500&q=88', fallback:localBirdImages['oriental-stork'] },
-  { id:'common-kingfisher', name:'翠鸟', latin:'THE KINGFISHER', description:'蓝色身影掠过溪面，下一秒就把阳光带进水里。', image:'https://images.unsplash.com/photo-1470114716159-e389f8712fda?auto=format&fit=crop&w=1500&q=88', fallback:localBirdImages['common-kingfisher'] }
+  { id:'mandarin-duck', name:'鸳鸯', latin:'MANDARIN DUCK', description:'溪谷里的彩色伴侣，喜欢在安静的水面成双出现。', image:'https://upload.wikimedia.org/wikipedia/commons/7/75/Mandarin_duck_%28Aix_galericulata%29.jpg', fallback:localBirdImages['mandarin-duck'], credit:'Alexis Lours · Wikimedia Commons · CC BY 4.0' },
+  { id:'little-egret', name:'白鹭', latin:'LITTLE EGRET', description:'在浅水边慢慢走，把江西的清晨走成一首诗。', image:'https://commons.wikimedia.org/wiki/Special:FilePath/A_little_egret_(Egretta_garzetta)_by_the_River_Tweed_-_geograph.org.uk_-_6961495.jpg?width=2400', fallback:localBirdImages['little-egret'], credit:'Wikimedia Commons · Egretta garzetta category' },
+  { id:'red-billed-blue-magpie', name:'红嘴蓝鹊', latin:'RED-BILLED BLUE MAGPIE', description:'山林里的蓝色信使，尾羽会随着风一起摇摆。', image:'https://upload.wikimedia.org/wikipedia/commons/4/4c/Urocissa_erythroryncha_626135305.jpg', fallback:localBirdImages['red-billed-blue-magpie'], credit:'Jiao Sun · Wikimedia Commons · CC BY 4.0' }
 ]
 const chatScripts = {
   'little-egret': ['你好呀，我是白鹭！', '我最喜欢在浅水边慢慢走，寻找小鱼小虾。', '在江西的湿地里，说不定你就能遇见我哦！'],
