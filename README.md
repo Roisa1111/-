@@ -31,14 +31,17 @@ npm run dev
 - 首页主题展示，含江西观鸟引导内容
 - 8 种江西鸟类图鉴，支持搜索和点击详情
 - 详情弹层，包含鸟类图片、拉丁名、栖息地、季节与科普介绍
-- AI 识鸟图片上传，支持拖拽和本地选择
-- DeepSeek `deepseek-flash` 图片识别，返回 Top 3 候选、识别依据、置信度和对应科普资料
+- AI 识鸟支持本地选择、拖拽、剪贴板粘贴和公开图片 URL，添加后显示预览
+- XiuAI 图片识别，返回最多 3 个候选鸟种、识别依据、置信度和匹配到的科普资料
+- 确认鸟种后，用 `gemini-3.1-flash-image` 根据原图生成可下载的特征判断图
 - 鄱阳湖、婺源、南矶湿地探索卡片
 - 桌面端与手机端响应式布局
 
-## 下一步
+## AI 识鸟配置
 
-在后端环境变量中配置 `DEEPSEEK_API_KEY` 后，`/api/identify` 会把上传图片转换为 Base64 Data URL，并调用 DeepSeek 视觉模型。模型只会参考 `backend/data/birds.json` 中的 8 种江西鸟类。
+将 `XIUAI_API_KEY` 写入 `backend/.env` 或设为后端环境变量。`/api/identify` 会把图片转换为 Base64 Data URL，并发送到 XiuAI 的 `/v1/responses` 接口。默认模型为 `gpt-6.2-astra`，可用 `XIUAI_MODEL` 指定密钥有权调用的其他视觉模型。
+
+生成特征判断图也使用 `XIUAI_API_KEY`。配置模型权限时需包含 `gemini-3.1-flash-image`。
 
 ## Render 部署参数
 
@@ -46,8 +49,8 @@ npm run dev
 
 - Root Directory: `.`
 - Build Command: `pip install -r backend/requirements.txt`
-- Start Command: `gunicorn --chdir backend app:app`
-- Environment: `CORS_ORIGINS=https://你的前端服务.onrender.com`
+- Start Command: `gunicorn --chdir backend --timeout 120 app:app`
+- Environment: `CORS_ORIGINS=https://你的前端服务.onrender.com`，`XIUAI_API_KEY`，可选 `XIUAI_MODEL`
 
 Render 会自动注入 `PORT`，后端会读取该端口并在生产环境保持 debug 关闭。
 

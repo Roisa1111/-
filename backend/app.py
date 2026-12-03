@@ -1,20 +1,31 @@
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 from flask_cors import CORS
+from dotenv import load_dotenv
 from werkzeug.exceptions import RequestEntityTooLarge
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 import base64
 import json
 import logging
 import os
-import re
 import uuid
 import requests
 
+if __package__:
+    from .feature_images import FeatureImageError, generate_feature_image
+    from .image_urls import ImageUrlError, MAX_IMAGE_BYTES, fetch_public_image, image_mimetype
+else:
+    from feature_images import FeatureImageError, generate_feature_image
+    from image_urls import ImageUrlError, MAX_IMAGE_BYTES, fetch_public_image, image_mimetype
+
 BASE = Path(__file__).resolve().parent
+load_dotenv(BASE / '.env')
 DATA = BASE / 'data' / 'birds.json'
 UPLOADS = BASE / 'uploads'
+FEATURE_IMAGES = UPLOADS / '.features'
 app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024
+# Allow room for multipart headers while enforcing the image limit separately.
+app.config['MAX_CONTENT_LENGTH'] = MAX_IMAGE_BYTES + 64 * 1024
 cors_origins = os.getenv('CORS_ORIGINS', '*')
 if cors_origins != '*':
     cors_origins = [origin.strip() for origin in cors_origins.split(',') if origin.strip()]
@@ -22,10 +33,11 @@ if cors_origins != '*':
     if frontend_origin not in cors_origins:
         cors_origins.append(frontend_origin)
 CORS(app, resources={r'/api/*': {'origins': cors_origins}, r'/uploads/*': {'origins': cors_origins}})
-UPLOADS.mkdir(exist_ok=True)
-logger = logging.getLogger('jiji-zhazha.deepseek')
-SUPPORTED_IMAGE_TYPES = {'image/jpeg', 'image/png', 'image/gif', 'image/webp'}
-DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions'
+FEATURE_IMAGES.mkdir(parents=True, exist_ok=True)
+logger = logging.getLogger('jiji-zhazha.xiuai')
+IMAGE_SUFFIXES = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp'}
+XIUAI_RESPONSES_URL = 'https://router-api.xiu.ai/v1/responses'
+DEFAULT_XIUAI_MODEL = 'gpt-6.2-astra'
 
 @app.errorhandler(RequestEntityTooLarge)
 def request_too_large(_error):
@@ -53,22 +65,22 @@ def image_data_url(image):
     media_type = image.mimetype or 'image/jpeg'
     return f'data:{media_type};base64,{encoded}'
 
-def safe_response_details(response):
-    try:
-        details = response.json()
-    except ValueError:
-        details = response.text
-    if isinstance(details, dict) and isinstance(details.get('error'), dict):
-        details = details['error']
-    details = re.sub(r'Bearer\s+[^\s,]+', 'Bearer [REDACTED]', str(details))
-    details = re.sub(r'(?i)(api[ _-]*key\s*:\s*)[^,\s)]+', r'\1[REDACTED]', details)
-    details = re.sub(r'(?i)\bsk-[A-Za-z0-9_-]+\b', 'sk-[REDACTED]', details)
-    return details[:600]
-
-def deepseek_session():
-    session = requests.Session()
-    session.trust_env = False
-    return session
+def response_text(payload):
+    if payload.get('status') not in (None, 'completed'):
+        raise ValueError('Response did not complete')
+    text = payload.get('output_text')
+    if isinstance(text, str) and text.strip():
+        return text
+    parts = [
+        part['text']
+        for item in payload.get('output', [])
+        if item.get('type') == 'message'
+        for part in item.get('content', [])
+        if part.get('type') == 'output_text'
+    ]
+    if not parts:
+        raise ValueError('Response contained no output text')
+    return ''.join(parts)
 
 def bird_reference(data):
     return '\n'.join(
@@ -154,18 +166,37 @@ def normalize_identification(payload, data):
         'candidates': candidates[:3],
     }
 
+@app.post('/api/image-from-url')
+def image_from_url():
+    payload = request.get_json(silent=True)
+    url = payload.get('url') if isinstance(payload, dict) else None
+    try:
+        image, mimetype = fetch_public_image(url)
+    except ImageUrlError as error:
+        return jsonify({'error': str(error)}), error.status
+    return Response(image, mimetype=mimetype, headers={
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+    })
+
+
 @app.post('/api/identify')
 def identify():
     image = request.files.get('image')
     if not image:
         return jsonify({'error':'请上传图片'}), 400
-    if image.mimetype not in SUPPORTED_IMAGE_TYPES:
+    if image.mimetype not in IMAGE_SUFFIXES:
         return jsonify({'error':'请上传 JPG、PNG、GIF 或 WebP 图片'}), 400
-    api_key = os.getenv('DEEPSEEK_API_KEY', '').strip()
+    image.seek(0, os.SEEK_END)
+    size = image.tell()
+    image.seek(0)
+    if size > MAX_IMAGE_BYTES:
+        raise RequestEntityTooLarge()
+    api_key = os.getenv('XIUAI_API_KEY', '').strip()
     if not api_key:
-        return jsonify({'error':'服务器尚未配置 DeepSeek API Key'}), 503
-    suffix = Path(image.filename or '').suffix.lower() or '.jpg'
-    saved = UPLOADS / f'{uuid.uuid4().hex}{suffix}'
+        return jsonify({'error':'服务器尚未配置 XiuAI API 密钥'}), 503
+    upload_id = uuid.uuid4()
+    saved = UPLOADS / f'{upload_id.hex}{IMAGE_SUFFIXES[image.mimetype]}'
     image.save(saved)
     data = birds()
     image.seek(0)
@@ -174,53 +205,111 @@ def identify():
 {bird_reference(data)}
 
 请返回严格 JSON，不要 Markdown，不要额外文字：
-{{"status":"identified 或 unknown","bird":{{"id":"稳定的英文名或物种标识","name":"鸟类中文名称","english_name":"鸟类英文名称","confidence":0.0,"reason":"基于羽色、体型、嘴、姿态、栖息环境等可见特征的识别依据"}},"reason":"整体判断说明","candidates":[{{"id":"英文名或物种标识","name":"中文名称","english_name":"英文名称","confidence":0.0,"reason":"该候选与图片特征的匹配依据"}}]}}
-要求：可以返回本地资料以外的鸟类；candidates 最多 3 个并按置信度降序；confidence 必须是 0 到 1 的数字；如果看不到鸟、图片不是鸟或无法可靠判断鸟种，status 返回 unknown，bird 返回 null，candidates 可以为空，不要编造鸟名。'''
+{{"status":"identified 或 unknown","bird":{{"id":"稳定的英文名或物种标识","name":"鸟类中文名称","english_name":"鸟类英文名称","confidence":0.0,"reason":"基于羽色、体型、嘴、姿态、栖息环境等可见特征的识别依据"}},"reason":"整体判断说明","features":["原图中清楚可见的中文特征短语"],"candidates":[{{"id":"英文名或物种标识","name":"中文名称","english_name":"英文名称","confidence":0.0,"reason":"该候选与图片特征的匹配依据"}}]}}
+要求：可以返回本地资料以外的鸟类；candidates 最多 3 个并按置信度降序；confidence 必须是 0 到 1 的数字；features 最多 4 条，仅写照片中清楚可见、可用引线标注的外观特征，每条不超过 18 字。不推测被遮挡的部位、性别或年龄。如果看不到鸟、图片不是鸟或无法可靠判断鸟种，status 返回 unknown，bird 返回 null，features 返回空数组，candidates 可以为空，不要编造鸟名。'''
     payload = {
-        'model': 'deepseek-flash',
-        'messages': [{
+        'model': os.getenv('XIUAI_MODEL', '').strip() or DEFAULT_XIUAI_MODEL,
+        'input': [{
             'role': 'user',
             'content': [
-                {'type': 'text', 'text': prompt},
-                {'type': 'image_url', 'image_url': {'url': image_data_url(image), 'detail': 'auto'}},
+                {'type': 'input_text', 'text': prompt},
+                {'type': 'input_image', 'image_url': image_data_url(image), 'detail': 'auto'},
             ],
         }],
-        'temperature': 0.1,
-        'max_tokens': 900,
+        'store': False,
+        'max_output_tokens': 1600,
     }
     try:
-        response = deepseek_session().post(
-            DEEPSEEK_URL,
-            headers={'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'},
-            json=payload,
-            timeout=(10, 60),
-        )
-    except requests.Timeout as error:
-        logger.error('DeepSeek request timeout error=%s', type(error).__name__)
-        return jsonify({'error':'DeepSeek 识别请求超时，请稍后重试'}), 504
+        with requests.Session() as session:
+            session.trust_env = False
+            response = session.post(
+                XIUAI_RESPONSES_URL,
+                headers={'Authorization': f'Bearer {api_key}'},
+                json=payload,
+                timeout=(10, 60),
+                allow_redirects=False,
+            )
+    except requests.Timeout:
+        logger.warning('XiuAI request timed out')
+        return jsonify({'error':'XiuAI 识别请求超时，请稍后重试'}), 504
     except requests.RequestException as error:
-        logger.error('DeepSeek request failed error_type=%s details=%s', type(error).__name__, str(error)[:300])
-        return jsonify({'error':'DeepSeek 识别服务暂时不可用，请稍后重试'}), 502
-    if not response.ok:
-        logger.error(
-            'DeepSeek API error status=%s details=%s',
-            response.status_code,
-            safe_response_details(response),
-        )
-    if response.status_code == 401:
-        return jsonify({'error':'DeepSeek API Key 无效，请检查后端环境变量'}), 502
-    if response.status_code == 429:
-        return jsonify({'error':'DeepSeek API 请求频率受限，请稍后重试'}), 429
-    if not response.ok:
-        return jsonify({'error':'DeepSeek API 调用失败，请稍后重试'}), 502
+        logger.warning('XiuAI request failed error_type=%s', type(error).__name__)
+        return jsonify({'error':'XiuAI 识别服务暂时不可用，请稍后重试'}), 502
+    if response.status_code != 200:
+        logger.warning('XiuAI API error status=%s request_id=%s', response.status_code,
+                       response.headers.get('x-oneapi-request-id'))
+        if response.status_code == 401:
+            return jsonify({'error':'XiuAI API 密钥无效，请检查后端配置'}), 502
+        if response.status_code in (402, 403):
+            return jsonify({'error':'XiuAI 拒绝了此次请求，请检查模型权限和账户额度'}), 502
+        if response.status_code == 429:
+            return jsonify({'error':'XiuAI 请求频率受限，请稍后重试'}), 429
+        return jsonify({'error':'XiuAI 识别请求失败，请稍后重试'}), 502
     try:
-        completion = response.json()['choices'][0]['message']['content']
-        result = normalize_identification(parse_model_json(completion), data)
-    except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
-        logger.error('DeepSeek response parse failed status=%s details=%s', response.status_code, safe_response_details(response))
-        return jsonify({'error':'DeepSeek 返回内容无法解析，请稍后重试'}), 502
+        completion = parse_model_json(response_text(response.json()))
+        result = normalize_identification(completion, data)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        logger.warning('XiuAI response parse failed request_id=%s', response.headers.get('x-oneapi-request-id'))
+        return jsonify({'error':'XiuAI 未返回可用的识别结果，请稍后重试'}), 502
     result['image_url'] = f'/uploads/{saved.name}'
+    bird = result['bird']
+    if result['status'] == 'identified' and bird:
+        raw_features = completion.get('features')
+        features = []
+        if isinstance(raw_features, list):
+            features = list(dict.fromkeys(
+                text.strip()[:18] for text in raw_features if isinstance(text, str) and text.strip()
+            ))[:4]
+        judgment = {
+            'mimetype': image.mimetype,
+            'name': bird['name'][:60],
+            'subtitle': ((bird['data'] or {}).get('latin') or bird['english_name'])[:100],
+            'features': features,
+            'reason': result['reason'],
+        }
+        try:
+            (FEATURE_IMAGES / f'{upload_id.hex}.json').write_text(json.dumps(judgment, ensure_ascii=False), encoding='utf-8')
+            result['feature_image_id'] = str(upload_id)
+            result['features'] = features
+        except OSError:
+            logger.exception('Unable to save feature image parameters')
     return jsonify(result)
+
+
+@app.post('/api/identify/<uuid:upload_id>/feature-image')
+def identify_feature_image(upload_id):
+    metadata = FEATURE_IMAGES / f'{upload_id.hex}.json'
+    cached = FEATURE_IMAGES / f'{upload_id.hex}.image'
+    try:
+        if cached.is_file():
+            content = cached.read_bytes()
+        else:
+            judgment = json.loads(metadata.read_text(encoding='utf-8'))
+            source = UPLOADS / f"{upload_id.hex}{IMAGE_SUFFIXES[judgment['mimetype']]}"
+            api_key = os.getenv('XIUAI_API_KEY', '').strip()
+            if not api_key:
+                return jsonify({'error': '服务器尚未配置 XiuAI API 密钥'}), 503
+            content = generate_feature_image(source, judgment, api_key)
+            with NamedTemporaryFile(dir=FEATURE_IMAGES, delete=False) as temporary:
+                temp_path = Path(temporary.name)
+                try:
+                    temporary.write(content)
+                    temporary.close()
+                    temp_path.replace(cached)
+                finally:
+                    temporary.close()
+                    temp_path.unlink(missing_ok=True)
+        return Response(content, mimetype=image_mimetype(content[:16]), headers={
+            'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+        })
+    except FileNotFoundError:
+        return jsonify({'error': '这次识别没有可用的特征图，请重新识别照片。'}), 404
+    except FeatureImageError as error:
+        return jsonify({'error': str(error)}), error.status
+    except (OSError, KeyError, ValueError):
+        logger.exception('Unable to load or save feature image')
+        return jsonify({'error': '无法保存或读取特征图，请稍后重试。'}), 500
+
 
 @app.get('/uploads/<name>')
 def uploads(name):

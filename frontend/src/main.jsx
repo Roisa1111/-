@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowUpRight, Bird, Camera, ChevronRight, Compass, Leaf, MapPin, Search, Sparkles, Upload, X } from 'lucide-react'
+import { ArrowUpRight, Bird, ChevronRight, Compass, Leaf, MapPin, Search, X } from 'lucide-react'
+import IdentifyPage from './IdentifyPage.jsx'
 import './styles.css'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '')
@@ -57,9 +58,6 @@ function App() {
   const [selected, setSelected] = useState(null)
   const [heroIndex, setHeroIndex] = useState(0)
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState(null)
-  const [uploading, setUploading] = useState(false)
-  const fileRef = useRef(null)
   useEffect(() => {
     const hydrate = data => data.map(b => ({ ...b, image: localBirdImages[b.id] || b.image }))
     fetch(`${API}/birds`).then(r=>r.ok ? r.json() : Promise.reject()).then(data => setBirds(hydrate(data))).catch(() => {
@@ -74,13 +72,6 @@ function App() {
     return () => window.clearInterval(timer)
   }, [])
   const go = (id) => { setActive(id); window.scrollTo({ top:0, behavior:'smooth' }) }
-  const onFile = async (file) => {
-    if (!file) return
-    setUploading(true); setResults(null)
-    const form = new FormData(); form.append('image', file)
-    try { const r = await fetch(`${API}/identify`, { method:'POST', body:form }); const data = await r.json(); setResults(r.ok ? data : { error:data.error || '识别失败，请稍后重试' }) } catch { setResults({ error:'后端未启动，请先运行 Flask 服务' }) }
-    setUploading(false)
-  }
   return <div className="app">
     <header className="topbar">
       <button className="brand" onClick={()=>go('home')}><span className="brand-mark"><Bird size={20}/></span><span>叽叽喳喳</span><small>JIJI ZHAZHA</small></button>
@@ -100,7 +91,7 @@ function App() {
 
     {active==='atlas' && <main className="page"><div className="page-heading"><div><span className="tiny-label">FIELD GUIDE / 01</span><h1>鸟类图鉴</h1><p>八种在江西天空与水岸间留下身影的朋友。</p></div><div className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜索鸟类名称"/></div></div><div className="bird-grid">{filtered.map(b=><BirdCard key={b.id} bird={b} onClick={()=>setSelected(b)}/>)}</div></main>}
 
-    {active==='identify' && <main className="page identify-page"><div className="page-heading"><div><span className="tiny-label">FIELD GUIDE / 02</span><h1>AI 识鸟</h1><p>上传一张照片，交给 DeepSeek 根据真实画面寻找线索。</p></div></div><div className="identify-layout"><div className="dropzone" onClick={()=>fileRef.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();onFile(e.dataTransfer.files[0])}}><input ref={fileRef} type="file" accept="image/*" hidden onChange={e=>onFile(e.target.files[0])}/><div className="upload-icon"><Camera size={24}/></div><h2>{uploading?'正在分析图片…':'把鸟儿带到这里'}</h2><p>拖拽图片到此处，或点击选择本地文件</p><span className="upload-hint"><Upload size={14}/> 支持 JPG、PNG、GIF、WebP，单张不超过 10MB</span></div><div className="result-panel">{results ? results.error ? <div className="empty-result"><Sparkles size={23}/><p>{results.error}</p></div> : <IdentificationResult result={results} onSelect={id=>setSelected(birds.find(b=>b.id===id))}/> : <div className="empty-result"><Sparkles size={23}/><p>识别结果会出现在这里<br/><small>先上传一张鸟类照片试试</small></p></div>}</div></div><div className="model-note"><Leaf size={18}/><span><b>识别说明</b> 图片由 Flask 后端发送至 DeepSeek，优先结合本地鸟类资料补充信息，也支持识别资料库外的鸟类。</span></div></main>}
+    <IdentifyPage active={active === 'identify'} api={API} onSelect={id => setSelected(birds.find(bird => bird.id === id))} />
 
     {active==='explore' && <WuyuanExplorer />}
 
@@ -141,9 +132,5 @@ function ChatPanel({ bird, onClose }) {
     return () => window.clearInterval(timer)
   }, [bird.id, step])
   return <div className="chat-panel" role="dialog" aria-label={`${bird.name}的自我介绍`}><div className="chat-header"><div className="chat-profile"><span className="chat-avatar"><img src={bird.image} alt=""/></span><div><b>{bird.name}</b><small>{bird.tag} · 正在聊天</small></div></div><button className="chat-close" onClick={onClose} aria-label="关闭介绍"><X size={18}/></button></div><div className="chat-messages">{lines.slice(0, step).map((line, index) => <div className="chat-row" key={`${bird.id}-${index}`}><span className="chat-mini-avatar"><img src={bird.image} alt=""/></span><p>{line}</p></div>)}<div className="chat-row"><span className="chat-mini-avatar"><img src={bird.image} alt=""/></span><p>{typed}<span className="typing-caret">▍</span></p></div></div><div className="chat-footer">{step < lines.length - 1 ? <button className="continue-button" onClick={() => setStep(value => value + 1)}>继续听我说 <ChevronRight size={16}/></button> : <button className="continue-button" onClick={onClose}>收好这句 <Bird size={16}/></button>}<span>{step + 1} / {lines.length}</span></div></div>
-}
-function IdentificationResult({ result, onSelect }) {
-  const bird = result.bird
-  return <div className="identification-result"><div className="result-title"><span className="tiny-label">识别结果 · TOP 3</span><span className="status-dot">DeepSeek 已分析</span></div><div className="primary-result"><span className="tiny-label">主要判断</span><h2>{bird?.name || '暂未确认'}</h2>{bird && <><i className="result-english">{bird.english_name || bird.latin}</i><small>ID · {bird.id}　置信度 {Math.round(bird.confidence * 100)}%</small></>}<p>{result.reason}</p></div><div className="candidate-list">{result.candidates?.map((candidate, i)=><div className="candidate" key={candidate.id} onClick={()=>onSelect(candidate.id)}><span className="rank">0{i+1}</span><div><b>{candidate.name}</b><small>{candidate.english_name || candidate.id}</small><em>{candidate.reason || candidate.data?.short}</em></div><strong>{Math.round(candidate.confidence * 100)}%</strong></div>)}</div>{bird?.data && <div className="result-facts"><b>科普资料</b><span>{bird.data.short}</span><small>{bird.data.habitat} · {bird.data.season}</small></div>}</div>
 }
 createRoot(document.getElementById('root')).render(<App/>)
