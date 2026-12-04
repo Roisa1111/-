@@ -12,7 +12,7 @@ const spots = [
   {
     id: 'siberian-crane', name: '东湖浅滩', habitat: '浅水滩涂', bird: '白鹤',
     image: '/nanji/birds/siberian-crane.webp',
-    anchor: mapPoint([116.384, 28.983]), marker: [83, 34],
+    anchor: mapPoint([116.384, 28.983]), marker: [83, 34], mobileMarker: [85, 18],
     intro: '你好呀，我是白鹤！冬天水退了，我会迈着红腿在东湖的浅滩慢慢找吃的。',
     questions: [
       ['怎么认出我？', '成年白鹤有一身白羽、红脸和红腿。等我张开翅膀，你会看到外侧几根长长的黑色飞羽。'],
@@ -24,7 +24,7 @@ const spots = [
   {
     id: 'bean-goose', name: '常湖草洲', habitat: '湖边草洲', bird: '豆雁',
     image: '/nanji/birds/bean-goose.webp',
-    anchor: mapPoint([116.294, 28.927]), marker: [39, 74],
+    anchor: mapPoint([116.294, 28.927]), marker: [39, 74], mobileMarker: [43, 63],
     intro: '我是豆雁！秋冬水落以后，草洲上冒出的嫩叶就是今天的加餐。',
     questions: [
       ['怎么认出我？', '我有深褐色的头、褐灰色的背和橙色的脚。黑色的喙上还带着一段橙色，像系了一条小腰带。'],
@@ -36,7 +36,7 @@ const spots = [
   {
     id: 'pied-avocet', name: '赣江口泥滩', habitat: '泥滩浅水', bird: '反嘴鹬',
     image: '/nanji/birds/pied-avocet.webp',
-    anchor: mapPoint([116.272, 29.034]), marker: [31, 22],
+    anchor: mapPoint([116.272, 29.034]), marker: [31, 22], mobileMarker: [37, 18],
     intro: '我是反嘴鹬！看我的黑嘴尖，是翘起来的。走过浅水时，我就用它左右扫一扫。',
     questions: [
       ['我的嘴为什么上翘？', '细长上翘的喙方便我贴着浅水或软泥左右扫动，捕捉小动物。'],
@@ -48,7 +48,7 @@ const spots = [
   {
     id: 'great-crested-grebe', name: '白沙湖水面', habitat: '开阔水面', bird: '凤头䴙䴘',
     image: '/nanji/birds/great-crested-grebe.webp',
-    anchor: mapPoint([116.332, 28.908]), marker: [72, 80],
+    anchor: mapPoint([116.332, 28.908]), marker: [72, 80], mobileMarker: [76, 64],
     intro: '我是凤头䴙䴘，䴙䴘读作 pì tī。看我在水面漂一会儿，眨眼就能潜下去。',
     questions: [
       ['我头上的两撮羽毛是什么？', '繁殖期的我有一对黑色羽冠，脸颊旁还有栗红和黑色的饰羽。冬天这圈饰羽会褪去。'],
@@ -60,7 +60,7 @@ const spots = [
   {
     id: 'common-kingfisher', name: '中支河汊', habitat: '河汊岸边', bird: '普通翠鸟',
     image: '/nanji/birds/common-kingfisher.webp',
-    anchor: mapPoint([116.185, 28.947]), marker: [16, 54],
+    anchor: mapPoint([116.185, 28.947]), marker: [16, 54], mobileMarker: [14, 60],
     intro: '嗨，我是普通翠鸟！我喜欢守在水边，看到小鱼就像一支蓝箭钻进水里。',
     questions: [
       ['怎么认出那道蓝光？', '我的背是亮蓝色，翅膀偏青蓝，胸腹呈橙棕色。静下来还能看到长长的尖嘴。'],
@@ -72,13 +72,13 @@ const spots = [
 ]
 
 const landmarks = [
-  { name: '鄱阳湖', point: [116.473, 29.055] },
-  { name: '赣江中支', point: [116.143, 28.91] },
-  { name: '南山岛', point: [116.351, 28.955] },
-  { name: '矶山岛', point: [116.326, 28.885] },
-].map(({ name, point }) => {
+  { name: '鄱阳湖', point: [116.473, 29.055], mobile: [61, 13] },
+  { name: '赣江中支', point: [116.143, 28.91], mobile: [13, 42] },
+  { name: '南山岛', point: [116.351, 28.955], mobile: [66, 44] },
+  { name: '矶山岛', point: [116.326, 28.885], mobile: [59, 69] },
+].map(({ name, point, mobile }) => {
   const [x, y] = mapPoint(point)
-  return { name, x, y }
+  return { name, x, y, mobile }
 })
 
 export default {

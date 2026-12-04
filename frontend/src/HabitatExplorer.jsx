@@ -4,18 +4,30 @@ import './habitat-map.css'
 
 const MAP_RATIO = 3 / 2
 
+function leaderTo([anchorX, anchorY], [x, y]) {
+  const width = x - anchorX
+  const height = (y - anchorY) / MAP_RATIO
+  return { length: `${Math.hypot(width, height)}%`, angle: `${Math.atan2(height, width)}rad` }
+}
+
 function MapBird({ spot, onClick }) {
   const [anchorX, anchorY] = spot.anchor
   const [markerX, markerY] = spot.marker
-  const width = markerX - anchorX
-  const height = (markerY - anchorY) / MAP_RATIO
+  const mobileMarker = spot.mobileMarker ?? spot.marker
+  const [mobileX, mobileY] = mobileMarker
+  const leader = leaderTo(spot.anchor, spot.marker)
+  const mobileLeader = leaderTo(spot.anchor, mobileMarker)
   return <>
     <span className="map-habitat-anchor" style={{ left: `${anchorX}%`, top: `${anchorY}%` }} aria-hidden="true" />
     <span className="map-habitat-leader" style={{
-      left: `${anchorX}%`, top: `${anchorY}%`, width: `${Math.hypot(width, height)}%`,
-      transform: `rotate(${Math.atan2(height, width)}rad)`,
+      left: `${anchorX}%`, top: `${anchorY}%`,
+      '--leader-length': leader.length, '--leader-angle': leader.angle,
+      '--leader-mobile-length': mobileLeader.length, '--leader-mobile-angle': mobileLeader.angle,
     }} aria-hidden="true" />
-    <button type="button" className="map-bird-marker" style={{ left: `${markerX}%`, top: `${markerY}%` }}
+    <button type="button" className="map-bird-marker" style={{
+      '--marker-x': `${markerX}%`, '--marker-y': `${markerY}%`,
+      '--marker-mobile-x': `${mobileX}%`, '--marker-mobile-y': `${mobileY}%`,
+    }}
       onClick={onClick} aria-label={`${spot.name} · ${spot.bird}`}>
       <span className="map-avatar"><img src={spot.image} alt="" /></span>
       <span className="map-label" aria-hidden="true"><b>{spot.name}</b><small>{spot.bird}</small></span>
@@ -53,7 +65,10 @@ export default function HabitatExplorer({ habitat, onBack }) {
         <img className="habitat-map-art" src={mapImage} width="1536" height="1024"
           alt={mapAlt} />
         <div className="map-north" aria-label="图上方为北"><Navigation size={20} aria-hidden="true" />北</div>
-        {landmarks.map(({ name, x, y }) => <span key={name} className="map-landmark" style={{ left: `${x}%`, top: `${y}%` }}>{name}</span>)}
+        {landmarks.map(({ name, x, y, mobile: [mobileX, mobileY] = [x, y] }) => <span key={name} className="map-landmark" style={{
+          '--landmark-x': `${x}%`, '--landmark-y': `${y}%`,
+          '--landmark-mobile-x': `${mobileX}%`, '--landmark-mobile-y': `${mobileY}%`,
+        }}>{name}</span>)}
         {spots.map(spot => <MapBird key={spot.id} spot={spot} onClick={() => openSpot(spot)} />)}
       </div>
       <div className="map-legend">

@@ -16,7 +16,7 @@ const spots = [
     bird: '白鹤',
     image: '/poyang/birds/siberian-crane.webp',
     anchor: mapPoint([115.96, 29.12]),
-    marker: [21, 43],
+    marker: [21, 43], mobileMarker: [16, 20],
     intro: '嗨！我叫白鹤。水退以后，湖底露出浅滩，我会迈着长腿去找埋在泥里的食物。',
     questions: [
       ['怎么认出我？', '成年白鹤的脸和腿带着红色，身体大部分是白色。只有我展开翅膀，你才容易看到黑色的初级飞羽。'],
@@ -32,7 +32,7 @@ const spots = [
     bird: '东方白鹳',
     image: '/birds/oriental_stork.png',
     anchor: mapPoint([116.55, 29.12]),
-    marker: [80, 51],
+    marker: [80, 51], mobileMarker: [85, 19],
     intro: '我是东方白鹳。浅水里有不少小鱼，我会慢慢走，等到看准了再用长喙捉住它。',
     questions: [
       ['我的长喙是什么颜色？', '成年东方白鹳的喙是黑色的，双腿偏红。白色身体配黑色翅羽，飞起来也很好认。'],
@@ -48,7 +48,7 @@ const spots = [
     bird: '小天鹅',
     image: '/poyang/birds/bewicks-swan.webp',
     anchor: mapPoint([116.32, 28.76]),
-    marker: [33, 74],
+    marker: [33, 74], mobileMarker: [30, 65],
     intro: '你好，我是小天鹅。平静的湖湾适合漂一会儿，也能让我伸长脖子找水下的食物。',
     questions: [
       ['怎么认出我？', '成年鸟大多一身白羽。留意我的嘴，黑色占大部分，基部有一小块黄色。'],
@@ -64,7 +64,7 @@ const spots = [
     bird: '鸿雁',
     image: '/poyang/birds/swan-goose.webp',
     anchor: mapPoint([116.457, 28.835]),
-    marker: [72, 75],
+    marker: [77, 75], mobileMarker: [74, 64],
     intro: '喂，等我一下！我是鸿雁。到了越冬地，我会和伙伴一起在湖边的草洲和浅滩觅食。',
     questions: [
       ['我的脖子哪里特别？', '从头顶往后看，有一道深褐色沿着后颈向下延伸，和浅色的脸颊、前颈形成对比。'],
@@ -80,7 +80,7 @@ const spots = [
     bird: '白琵鹭',
     image: '/poyang/birds/eurasian-spoonbill.webp',
     anchor: mapPoint([116.119, 29.379]),
-    marker: [58, 29],
+    marker: [58, 29], mobileMarker: [53, 23],
     intro: '我是白琵鹭。瞧，我的嘴尖像一把扁勺，能在浅水里来回扫，试试看今天能碰到什么。',
     questions: [
       ['我的勺嘴怎么用？', '我会把微张的喙伸到水里，在身体前方左右扫动，碰到猎物就迅速合上。'],
@@ -92,15 +92,15 @@ const spots = [
 ]
 
 const landmarks = [
-  { name: '长江', point: [115.62, 29.83] },
-  { name: '庐山', point: [115.94, 29.56] },
-  { name: '湖口', point: [116.24, 29.73] },
-  { name: '都昌', point: [116.20, 29.26] },
-  { name: '鄱阳湖', point: [116.31, 29.04] },
-  { name: '鄱阳县', point: [116.70, 29.01] },
-].map(({ name, point }) => {
+  { name: '长江', point: [115.62, 29.83], mobile: [34, 6] },
+  { name: '庐山', point: [115.94, 29.56], mobile: [34, 26] },
+  { name: '湖口', point: [116.24, 29.73], mobile: [52, 6] },
+  { name: '都昌', point: [116.20, 29.26], mobile: [53, 62] },
+  { name: '鄱阳湖', point: [116.31, 29.04], mobile: [53, 75] },
+  { name: '鄱阳县', point: [116.70, 29.01], mobile: [90, 61] },
+].map(({ name, point, mobile }) => {
   const [x, y] = mapPoint(point)
-  return { name, x, y }
+  return { name, x, y, mobile }
 })
 
 export default {

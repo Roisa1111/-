@@ -35,12 +35,15 @@
 
 .map-landmark {
   position: absolute;
+  z-index: 1;
+  left: var(--landmark-x);
+  top: var(--landmark-y);
   transform: translate(-50%, -50%);
-  padding: 2px 5px;
-  color: #44563c;
-  background: #fff9e7c9;
+  padding: 3px 6px;
+  color: #29462f;
+  background: #fffdf2f5;
   border-radius: 3px;
-  font: 600 clamp(10px, 1.12vw, 15px) 'Noto Serif SC', serif;
+  font: 600 15px/1.25 'Noto Serif SC', serif;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -58,7 +61,9 @@
 
 .map-habitat-leader {
   position: absolute;
+  width: var(--leader-length);
   height: 2px;
+  transform: rotate(var(--leader-angle));
   transform-origin: left center;
   background: #426448;
   box-shadow: 0 0 0 1px #fff9e79c;
@@ -68,6 +73,9 @@
   position: absolute;
   z-index: 3;
   display: block;
+  left: var(--marker-x);
+  top: var(--marker-y);
+  padding: 0;
   transform: translate(-50%, -50%);
   border-radius: 50%;
 }
@@ -116,8 +124,8 @@
   white-space: nowrap;
 }
 
-.map-label b { color: var(--ink); font: 600 13px 'Noto Serif SC', serif; }
-.map-label small { color: #56685b; font-size: 10px; }
+.map-label b { color: var(--ink); font: 700 15px/1.2 'Noto Serif SC', serif; }
+.map-label small { color: #46574b; font: 11px/1.2 Inter, 'Noto Sans SC', sans-serif; }
 
 .map-legend {
   display: flex;
@@ -244,16 +252,43 @@
   .habitat-bird-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+@media (max-width: 800px) {
+  .map-bird-marker {
+    left: var(--marker-mobile-x);
+    top: var(--marker-mobile-y);
+  }
+
+  .map-habitat-leader {
+    width: var(--leader-mobile-length);
+    transform: rotate(var(--leader-mobile-angle));
+  }
+
+  .map-avatar { width: 44px; border-width: 2px; }
+  .map-label {
+    top: calc(100% + 3px);
+    min-width: 0;
+    gap: 1px;
+    padding: 2px 4px;
+  }
+  .map-label b { font-size: 12px; }
+
+  .map-landmark {
+    left: var(--landmark-mobile-x);
+    top: var(--landmark-mobile-y);
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+
+  .map-north { top: 2.5%; right: 25%; gap: 2px; font-size: 11px; }
+  .map-north svg { width: 13px; height: 13px; }
+}
+
 @media (max-width: 650px) {
   .habitat-page { padding-inline: 14px; }
   .habitat-heading.page-heading { margin-bottom: 18px; }
   .habitat-heading h1 { font-size: clamp(26px, 7.5vw, 36px); }
   .habitat-map-shell { padding: 7px; }
-  .map-avatar { width: 44px; border-width: 2px; }
-  .map-label, .map-landmark { display: none; }
   .map-habitat-anchor { width: 8px; height: 8px; }
-  .map-north { font-size: 11px; gap: 2px; }
-  .map-north svg { width: 13px; height: 13px; }
   .habitat-bird-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .habitat-bird-list button { grid-template-columns: 31px minmax(0, 1fr) 11px; gap: 5px; }
   .habitat-bird-list img { width: 31px; height: 31px; }
