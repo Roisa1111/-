@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowUpRight, Bird, ChevronRight, Compass, Leaf, MapPin, Search, X } from 'lucide-react'
+import { ArrowUpRight, Bird, ChevronRight, Leaf, MapPin, Search, X } from 'lucide-react'
 import IdentifyPage from './IdentifyPage.jsx'
 import './styles.css'
+import WuyuanExplorer from './WuyuanExplorer.jsx'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '')
 const API = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`
@@ -96,12 +97,6 @@ const places = [
   { name:'婺源', en:'Wuyuan', text:'青山、清溪和古村落交织的鸟类观察地。', image:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1000&q=85', birds:'翠鸟 · 红嘴蓝鹊' },
   { name:'南矶湿地', en:'Nanji Wetland', text:'潮汐与草洲孕育的滨湖湿地生态。', image:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85', birds:'苍鹭 · 白鹭' }
 ]
-const wuyuanSpots = [
-  { id:'blue-crowned-laughingthrush', name:'月亮湾', town:'秋口镇', bird:'蓝冠噪鹛', image:'/wuyuan/birds/blue_crowned_laughingthrush.png', x:51, y:47, motion:'head', intro:'你好呀，我是蓝冠噪鹛！我住在婺源山林的树影里，最喜欢用清亮的歌声和伙伴打招呼。', questions:[['我的蓝色冠羽有什么特别？','我的蓝色冠羽像一顶小小的森林王冠，在阳光下会显出漂亮的层次。'],['我住在什么样的森林里？','我喜欢有灌木、竹林和高树的山地森林，林下有遮蔽，树梢也有歌唱的位置。'],['我平时喜欢吃什么？','我会寻找昆虫、浆果和种子，跟着季节换换口味。'],['我有什么特别的本领？','我的声音很有辨识度，能在茂密的林子里用鸣叫找到同伴。']] },
-  { id:'mandarin-duck', name:'鸳鸯湖', town:'赋春镇', bird:'鸳鸯', image:'/wuyuan/birds/mandarin_duck.png', x:22, y:73, motion:'feather', intro:'嗨，我是鸳鸯！这里的水面很安静，正适合我和伙伴一起游过晨雾。', questions:[['为什么大家总说我们成双成对？','我们常常结伴活动，彼此照应，所以大家总把我们看作溪谷里的伴侣。'],['我喜欢住在哪里？','我喜欢清澈、安静的河流、湖泊和山间溪谷，岸边有树就更好了。'],['我平时吃什么？','我会吃水里的植物、种子，也会寻找小型水生动物和昆虫。'],['我会游泳和飞行吗？','当然会！我能在水面轻快游动，也能从水边起飞穿过林梢。']] },
-  { id:'white-legged-falcon', name:'晓起村', town:'江湾镇', bird:'白腿小隼', image:'/wuyuan/birds/white_legged_falcon.png', x:75, y:31, motion:'wing', intro:'你好，我是白腿小隼！我喜欢站在村边林缘观察四周，风一来就准备出发。', questions:[['我的名字为什么叫白腿小隼？','因为我的腿部羽毛颜色很醒目，体型又像一只轻巧的小隼。'],['我喜欢生活在什么地方？','我偏爱林缘、开阔山谷和村落附近的树木，既能藏身，也方便观察。'],['我最擅长什么？','我擅长在空中观察动静，再用很快的动作追踪目标。'],['我平时吃什么？','我会捕捉小型昆虫，也会寻找合适的小动物作为食物。']] }
-]
-
 function App() {
   const [birds, setBirds] = useState([])
   const [active, setActive] = useState('home')
@@ -174,13 +169,6 @@ function App() {
     <footer><div className="brand-footer"><span className="brand-mark"><Bird size={18}/></span><b>叽叽喳喳</b><small>江西鸟类科普交互志</small></div><span>把好奇心交给天空 © 2024</span></footer>
     {selected && <div className="modal-backdrop" onClick={()=>setSelected(null)}><article className="detail-modal" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setSelected(null)}><X size={20}/></button><img src={selected.image} alt={selected.name}/><div className="modal-content"><span className="tiny-label">{selected.tag}</span><h2>{selected.name}</h2><i>{selected.latin}</i><p>{selected.description}</p><div className="meta"><span><MapPin size={15}/> {selected.habitat}</span><span><Leaf size={15}/> {selected.season}</span></div></div></article></div>}
   </div>
-}
-
-function WuyuanExplorer() {
-  const [activeSpot, setActiveSpot] = useState(null)
-  const [answer, setAnswer] = useState(null)
-  const openSpot = spot => { setActiveSpot(spot); setAnswer(null) }
-  return <main className="page wuyuan-page"><div className="page-heading wuyuan-heading"><div><span className="tiny-label">FIELD GUIDE / 03 · WUYUAN</span><h1>婺源飞羽探索地图</h1><p>沿着水岸、村落和山林，去寻找三位婺源朋友。</p></div><Compass className="heading-compass" size={66}/></div><section className="wuyuan-map-shell"><div className="map-toolbar"><span><b>婺源 · 自然探索</b> <small>点击头像，听鸟儿介绍自己</small></span><span className="map-scale">可缩放浏览</span></div><div className="wuyuan-map-viewport"><div className="wuyuan-map-canvas"><img src="/wuyuan/map/wuyuan_exploration_map.png" alt="婺源自然探索地图"/>{wuyuanSpots.map(spot => <button key={spot.id} className={`map-bird-marker marker-${spot.motion}`} style={{left:`${spot.x}%`,top:`${spot.y}%`}} onClick={() => openSpot(spot)} aria-label={`${spot.name} · ${spot.bird}`}><span className="map-avatar"><img src={spot.image} alt={spot.bird}/></span><span className="map-label"><b>{spot.name}</b><small>{spot.town} · {spot.bird}</small></span></button>)}</div></div><div className="map-legend"><span><i className="legend-dot"></i>代表性探索入口</span><span>头像位置可按地图微调</span></div>{activeSpot && <div className="wuyuan-detail-backdrop" onClick={() => setActiveSpot(null)}><article className={`wuyuan-detail-card motion-${activeSpot.motion}`} onClick={event => event.stopPropagation()}><button className="wuyuan-close" onClick={() => setActiveSpot(null)} aria-label="关闭介绍"><X size={19}/></button><div className="detail-bird-portrait"><img src={activeSpot.image} alt={activeSpot.bird}/></div><div className="wuyuan-chat"><span className="tiny-label">{activeSpot.name} · {activeSpot.town}</span><h2>{activeSpot.bird}</h2><p className="bird-intro">{activeSpot.intro}</p><div className="question-list">{activeSpot.questions.map(([question, response]) => <button key={question} className={answer === response ? 'selected' : ''} onClick={() => setAnswer(response)}>{question}</button>)}</div>{answer && <div className="answer-bubble"><span>我想告诉你</span><p>{answer}</p></div>}</div></article></div>}</section></main>
 }
 
 function BirdCard({bird,onClick}) { return <article className="bird-card" onClick={onClick}><div className="bird-image"><img src={bird.image} alt={bird.name}/><span>{bird.tag}</span><button aria-label={`查看${bird.name}`}><ArrowUpRight size={17}/></button></div><div className="bird-info"><div><h3>{bird.name}</h3><i>{bird.latin}</i></div><p>{bird.short}</p></div></article> }

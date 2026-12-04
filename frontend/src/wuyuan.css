@@ -1,0 +1,268 @@
+.wuyuan-page { max-width: 1240px; }
+.wuyuan-heading.page-heading { margin-bottom: 28px; }
+
+.wuyuan-map-shell {
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.wuyuan-map-canvas {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3 / 2;
+  background: #f5ecd8;
+}
+
+.wuyuan-map-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-north {
+  position: absolute;
+  top: 5%;
+  right: 6%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--green);
+  font: 600 14px 'Noto Serif SC', serif;
+}
+
+.map-north svg { transform: rotate(-45deg); }
+
+.map-landmark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 5px;
+  color: #44563c;
+  background: #fff9e7c9;
+  border-radius: 3px;
+  font: 600 clamp(10px, 1.12vw, 15px) 'Noto Serif SC', serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-habitat-anchor {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fffdf5;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.map-habitat-leader {
+  position: absolute;
+  height: 2px;
+  transform-origin: left center;
+  background: #426448;
+  box-shadow: 0 0 0 1px #fff9e79c;
+}
+
+.map-bird-marker {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.map-bird-marker:hover { z-index: 4; }
+
+.map-avatar {
+  display: block;
+  width: clamp(48px, 6vw, 76px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid #fffdf7;
+  border-radius: 50%;
+  background: #f4f1df;
+  box-shadow: 0 2px 8px #20382442;
+  transition: transform .2s, border-color .2s;
+}
+
+.map-bird-marker:hover .map-avatar,
+.map-bird-marker:focus-visible .map-avatar {
+  transform: scale(1.08);
+  border-color: #e1efdc;
+}
+
+.map-avatar img,
+.wuyuan-bird-list img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.map-label {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  min-width: 82px;
+  transform: translateX(-50%);
+  padding: 4px 7px;
+  border: 1px solid #d5dfc9;
+  border-radius: 4px;
+  background: #fffdf5f5;
+  box-shadow: 0 2px 6px #263a2814;
+  white-space: nowrap;
+}
+
+.map-label b { color: var(--ink); font: 600 13px 'Noto Serif SC', serif; }
+.map-label small { color: #56685b; font-size: 10px; }
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 9px 2px 0;
+  color: #596a5d;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.map-legend a { color: inherit; text-underline-offset: 2px; }
+.legend-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--green); }
+
+.wuyuan-bird-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wuyuan-bird-list button {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 57px;
+  padding: 7px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fffdf7;
+}
+
+.wuyuan-bird-list button:hover { background: var(--soft); }
+.wuyuan-bird-list img { width: 38px; height: 38px; border-radius: 50%; background: #f1f0e1; }
+.wuyuan-bird-list strong { display: block; color: var(--green); font: 600 14px 'Noto Serif SC', serif; }
+.wuyuan-bird-list small { display: block; margin-top: 2px; color: #58685b; font-size: 11px; }
+.wuyuan-bird-list svg { color: var(--green); }
+
+.wuyuan-detail-dialog {
+  width: min(760px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+}
+
+.wuyuan-detail-dialog::backdrop { background: #20342866; backdrop-filter: blur(2px); }
+
+.wuyuan-detail-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+}
+
+.detail-bird-portrait {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  min-height: 235px;
+  padding: 14px;
+  background: var(--soft);
+}
+
+.detail-bird-portrait img { width: 100%; height: 100%; max-height: 282px; object-fit: contain; }
+.wuyuan-chat { padding: 32px 22px 24px; }
+.wuyuan-chat h2 { margin: 6px 0 8px; color: var(--green); font: 600 29px 'Noto Serif SC', serif; }
+.bird-intro { margin-bottom: 12px; color: #56685b; font-size: 14px; line-height: 1.65; }
+
+.question-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+
+.question-list button {
+  min-height: 40px;
+  padding: 7px 9px;
+  text-align: left;
+  color: var(--green);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #f2f5ed;
+  font-size: 12px;
+}
+
+.question-list button:hover,
+.question-list button[aria-pressed="true"] { background: #deebdc; border-color: #b2c8af; }
+
+.answer-bubble {
+  margin-top: 10px;
+  padding: 8px 10px;
+  color: #46574b;
+  border: 1px solid #dfdfc9;
+  border-radius: 4px;
+  background: #fffdf4;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.wuyuan-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--green);
+  border-radius: 50%;
+  background: #fffdf7;
+}
+
+.wuyuan-page :is(button, a):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .wuyuan-bird-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 650px) {
+  .wuyuan-page { padding-inline: 14px; }
+  .wuyuan-heading.page-heading { margin-bottom: 18px; }
+  .wuyuan-heading h1 { font-size: clamp(26px, 7.5vw, 36px); }
+  .wuyuan-map-shell { padding: 7px; }
+  .map-avatar { width: 44px; border-width: 2px; }
+  .map-label, .map-landmark { display: none; }
+  .map-habitat-anchor { width: 8px; height: 8px; }
+  .map-north { font-size: 11px; gap: 2px; }
+  .map-north svg { width: 13px; height: 13px; }
+  .wuyuan-bird-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wuyuan-bird-list button { grid-template-columns: 31px minmax(0, 1fr) 11px; gap: 5px; }
+  .wuyuan-bird-list img { width: 31px; height: 31px; }
+  .wuyuan-bird-list small { font-size: 10px; }
+  .wuyuan-detail-card { display: block; }
+  .detail-bird-portrait { min-height: 0; }
+  .detail-bird-portrait img { height: 140px; }
+  .wuyuan-chat { padding: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-avatar { transition: none; }
+}
