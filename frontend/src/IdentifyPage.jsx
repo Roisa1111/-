@@ -1,5 +1,5 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Activity, ArrowUpRight, Camera, ChevronRight, Clipboard, Download, Image as ImageIcon, Link, ScanLine, Sparkles, Upload, X } from 'lucide-react'
+import { ArrowUpRight, Bird, Camera, ChevronRight, Clipboard, Download, Feather, Image as ImageIcon, Link, Sparkles, Upload, X } from 'lucide-react'
 import './identify.css'
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -204,99 +204,97 @@ export default function IdentifyPage({ active, api, onSelect }) {
   const currentStep = featureImage ? 2 : analysis ? 1 : 0
   const resultStatus = analysis?.pending ? '分析中' : analysis?.error ? '识别失败' : result?.bird && result.status === 'identified' ? '分析完成' : result ? '暂未确认' : '等待照片'
 
-  return <main className="identify-page">
-    <div className="identify-shell">
-      <header className="identify-heading">
-        <div>
-          <h1><span>AI</span> 识鸟</h1>
-          <p>上传鸟类照片，查看候选鸟种与可见特征。</p>
-        </div>
-        <ol className="identify-steps" aria-label="识鸟流程">
-          {[[Camera, '导入照片'], [Activity, '鸟种分析'], [ScanLine, '特征判断图']].map(([Icon, label], index) => <li key={label} aria-current={currentStep === index ? 'step' : undefined}>
-            {index > 0 && <ChevronRight className="step-divider" size={14} aria-hidden="true" />}
-            <span><Icon size={15} aria-hidden="true" />{label}</span>
-          </li>)}
-        </ol>
-      </header>
-
-      <div className="identify-workspace">
-        <section className="photo-panel" aria-labelledby="photo-panel-title">
-          <header className="identify-panel-heading">
-            <h2 id="photo-panel-title"><Camera size={18} aria-hidden="true" />照片输入</h2>
-            <span className="photo-hint">单张 ≤ 10 MB</span>
-          </header>
-          <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(',')} hidden onChange={event => {
-            const file = event.target.files[0]
-            event.target.value = ''
-            if (file) loadPhoto('本地上传', () => file)
-          }} />
-          <div
-            className={`photo-dropzone${dragging ? ' is-dragging' : ''}`}
-            onDragOver={event => {
-              event.preventDefault()
-              if (event.dataTransfer.types.includes('Files')) {
-                event.dataTransfer.dropEffect = 'copy'
-                setDragging(true)
-              }
-            }}
-            onDragLeave={event => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false)
-            }}
-            onDrop={dropPhoto}
-          >
-            {photo ? <div className="photo-preview">
-              <img src={photo.preview} alt="待识别的鸟类照片预览" />
-              <button className="remove-photo" type="button" onClick={removePhoto} aria-label="移除照片"><X size={17} /></button>
-            </div> : <div className="photo-drop-content">
-              <span className="photo-camera"><ScanLine size={32} aria-hidden="true" /></span>
-              <h3>将照片拖到这里</h3>
-              <button className="photo-primary" type="button" onClick={() => fileInput.current.click()}><Upload size={16} aria-hidden="true" />本地上传</button>
-            </div>}
-          </div>
-
-          {photo && <div className="photo-meta">
-            <div><strong>{photo.file.name}</strong><small>{photo.source} · 预览就绪</small></div>
-            <button type="button" className="photo-secondary" onClick={() => fileInput.current.click()}><Upload size={16} />更换本地照片</button>
-          </div>}
-          <p className="photo-formats" aria-label="支持的图片格式">JPG / PNG / GIF / WebP</p>
-
-          <div className="photo-options">
-            <div className="photo-clipboard">
-              <span className="photo-control-label">剪贴板</span>
-              <button type="button" className="photo-secondary" onClick={() => loadPhoto('剪贴板粘贴', readClipboardImage)}>
-                <Clipboard size={16} aria-hidden="true" />粘贴图片<kbd aria-hidden="true">Ctrl+V / ⌘V</kbd>
-              </button>
-            </div>
-            <form className="photo-url" onSubmit={loadUrl}>
-              <label className="photo-control-label" htmlFor="bird-photo-url">图片 URL</label>
-              <div>
-                <div className="photo-url-input"><Link size={15} aria-hidden="true" /><input id="bird-photo-url" type="text" inputMode="url" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://…" maxLength={2048} /></div>
-                <button className="photo-secondary" type="submit" disabled={!url.trim()}>加载图片</button>
-              </div>
-            </form>
-          </div>
-          {loadingPhoto && <p className="photo-feedback" role="status">正在准备图片…</p>}
-          {photoError && <p className="photo-feedback" role="alert">{photoError}</p>}
-        </section>
-
-        <section className="photo-results" aria-labelledby="photo-results-title">
-          <header className="identify-panel-heading">
-            <h2 id="photo-results-title"><Activity size={18} aria-hidden="true" />识别结果</h2>
-            <span className={`identify-status${analysis?.pending ? ' is-working' : ''}${analysis?.error ? ' is-error' : ''}`}>{resultStatus}</span>
-          </header>
-          {result ? <IdentificationResult result={result} onSelect={onSelect} /> : <div className="identify-empty">
-            <div className={`identify-radar${analysis?.pending ? ' is-scanning' : ''}`} aria-hidden="true"><ScanLine size={31} /></div>
-            <div role="status">
-              <h3>{analysis?.pending ? '正在识别照片' : analysis?.error ? '识别暂未完成' : '等待导入照片'}</h3>
-              <p>{analysis?.pending ? '正在比对羽色、鸟喙与体型。' : analysis?.error || '导入后自动分析鸟种与外观特征。'}</p>
-            </div>
-            {analysis?.error && <button className="photo-secondary" type="button" onClick={() => identify(photo.file)}>重新识别</button>}
-          </div>}
-        </section>
+  return <main className="page identify-page">
+    <header className="page-heading identify-heading">
+      <div>
+        <h1><span>AI</span> 识鸟</h1>
+        <p>上传鸟类照片，查看候选鸟种与可见特征。</p>
       </div>
-      {featureImage && result?.bird && <FeatureImage image={featureImage} result={result}
-        onRetry={() => generateFeatureImage(result.feature_image_id, analysisRequest.current.signal)} />}
+      <ol className="identify-steps" aria-label="识鸟流程">
+        {[[Camera, '导入照片'], [Bird, '鸟种分析'], [ImageIcon, '特征判断图']].map(([Icon, label], index) => <li key={label} aria-current={currentStep === index ? 'step' : undefined}>
+          {index > 0 && <ChevronRight className="step-divider" size={14} aria-hidden="true" />}
+          <span><Icon size={15} aria-hidden="true" />{label}</span>
+        </li>)}
+      </ol>
+    </header>
+
+    <div className="identify-workspace">
+      <section className="photo-panel" aria-labelledby="photo-panel-title">
+        <header className="identify-panel-heading">
+          <h2 id="photo-panel-title"><Camera size={18} aria-hidden="true" />照片输入</h2>
+          <span className="photo-hint">单张 ≤ 10 MB</span>
+        </header>
+        <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(',')} hidden onChange={event => {
+          const file = event.target.files[0]
+          event.target.value = ''
+          if (file) loadPhoto('本地上传', () => file)
+        }} />
+        <div
+          className={`photo-dropzone${dragging ? ' is-dragging' : ''}`}
+          onDragOver={event => {
+            event.preventDefault()
+            if (event.dataTransfer.types.includes('Files')) {
+              event.dataTransfer.dropEffect = 'copy'
+              setDragging(true)
+            }
+          }}
+          onDragLeave={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false)
+          }}
+          onDrop={dropPhoto}
+        >
+          {photo ? <div className="photo-preview">
+            <img src={photo.preview} alt="待识别的鸟类照片预览" />
+            <button className="remove-photo" type="button" onClick={removePhoto} aria-label="移除照片"><X size={17} /></button>
+          </div> : <div className="photo-drop-content">
+            <span className="photo-camera"><Camera size={26} aria-hidden="true" /></span>
+            <h3>将照片拖到这里</h3>
+            <button className="photo-primary" type="button" onClick={() => fileInput.current.click()}><Upload size={16} aria-hidden="true" />本地上传</button>
+          </div>}
+        </div>
+
+        {photo && <div className="photo-meta">
+          <div><strong>{photo.file.name}</strong><small>{photo.source} · 预览就绪</small></div>
+          <button type="button" className="photo-secondary" onClick={() => fileInput.current.click()}><Upload size={16} />更换本地照片</button>
+        </div>}
+        <p className="photo-formats" aria-label="支持的图片格式">JPG / PNG / GIF / WebP</p>
+
+        <div className="photo-options">
+          <div className="photo-clipboard">
+            <span className="photo-control-label">剪贴板</span>
+            <button type="button" className="photo-secondary" onClick={() => loadPhoto('剪贴板粘贴', readClipboardImage)}>
+              <Clipboard size={16} aria-hidden="true" />粘贴图片<kbd aria-hidden="true">Ctrl+V / ⌘V</kbd>
+            </button>
+          </div>
+          <form className="photo-url" onSubmit={loadUrl}>
+            <label className="photo-control-label" htmlFor="bird-photo-url">图片 URL</label>
+            <div>
+              <div className="photo-url-input"><Link size={15} aria-hidden="true" /><input id="bird-photo-url" type="text" inputMode="url" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://…" maxLength={2048} /></div>
+              <button className="photo-secondary" type="submit" disabled={!url.trim()}>加载图片</button>
+            </div>
+          </form>
+        </div>
+        {loadingPhoto && <p className="photo-feedback" role="status">正在准备图片…</p>}
+        {photoError && <p className="photo-feedback" role="alert">{photoError}</p>}
+      </section>
+
+      <section className="photo-results" aria-labelledby="photo-results-title">
+        <header className="identify-panel-heading">
+          <h2 id="photo-results-title"><Bird size={19} aria-hidden="true" />识别结果</h2>
+          <span className={`identify-status${analysis?.pending ? ' is-working' : ''}${analysis?.error ? ' is-error' : ''}`}>{resultStatus}</span>
+        </header>
+        {result ? <IdentificationResult result={result} onSelect={onSelect} /> : <div className="identify-empty">
+          <div className={`identify-observation-icon${analysis?.pending ? ' is-working' : ''}`} aria-hidden="true"><Feather size={31} /></div>
+          <div role="status">
+            <h3>{analysis?.pending ? '正在识别照片' : analysis?.error ? '识别暂未完成' : '等待导入照片'}</h3>
+            <p>{analysis?.pending ? '正在比对羽色、鸟喙与体型。' : analysis?.error || '导入后自动分析鸟种与外观特征。'}</p>
+          </div>
+          {analysis?.error && <button className="photo-secondary" type="button" onClick={() => identify(photo.file)}>重新识别</button>}
+        </div>}
+      </section>
     </div>
+    {featureImage && result?.bird && <FeatureImage image={featureImage} result={result}
+      onRetry={() => generateFeatureImage(result.feature_image_id, analysisRequest.current.signal)} />}
   </main>
 }
 
