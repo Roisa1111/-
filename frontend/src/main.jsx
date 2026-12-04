@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { ArrowUpRight, Bird, ChevronRight, Leaf, MapPin, Search, X } from 'lucide-react'
 import IdentifyPage from './IdentifyPage.jsx'
 import './styles.css'
+import HomeHero from './HomeHero.jsx'
 import WuyuanExplorer from './WuyuanExplorer.jsx'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '')
@@ -27,61 +28,6 @@ const fallbackBirds = [
   { id:'red-billed-blue-magpie', name:'红嘴蓝鹊', latin:'Urocissa erythrorhyncha', tag:'山林信使', short:'热闹聪明，喜欢和伙伴结伴出发。', image:localBirdImages['red-billed-blue-magpie'] },
   { id:'mandarin-duck', name:'鸳鸯', latin:'Aix galericulata', tag:'溪谷伴侣', short:'温柔成对，喜欢安静的山间溪谷。', image:localBirdImages['mandarin-duck'] }
 ]
-const realBirdSlides = [
-  {
-    id: 'mandarin-duck',
-    name: '鸳鸯',
-    english: 'MANDARIN DUCK',
-    description: '溪谷里的彩色伴侣，喜欢在安静的水面成双出现。',
-    photographer: 'Alexis Lours',
-    source: 'https://commons.wikimedia.org/wiki/File:Mandarin_duck_%28Aix_galericulata%29.jpg',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/'
-  },
-  {
-    id: 'common-kingfisher',
-    name: '普通翠鸟',
-    english: 'COMMON KINGFISHER',
-    description: '一抹亮蓝停在溪边枝头，等候水下的小鱼。',
-    position: '28% center',
-    photographer: 'Alexis Lours',
-    source: 'https://commons.wikimedia.org/wiki/File:Common_kingfisher_on_a_branch_facing_right.jpg',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/'
-  },
-  {
-    id: 'blue-crowned-laughingthrush',
-    name: '蓝冠噪鹛',
-    english: 'BLUE-CROWNED LAUGHINGTHRUSH',
-    description: '婺源枝叶间的蓝冠小鸟，喉间有一抹明亮的黄。',
-    position: '67% center',
-    photographer: 'wangqg',
-    source: 'https://commons.wikimedia.org/wiki/File:Blue-crowned_Laughingthrush_%28Pterorhinus_courtoisi%29%2C_Wuyuan%2C_Shangrao%2C_Jiangxi%2C_China_1.jpg',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/'
-  },
-  {
-    id: 'oriental-stork',
-    name: '东方白鹳',
-    english: 'ORIENTAL STORK',
-    description: '鄱阳湖的冬日访客，展开黑白分明的双翼。',
-    photographer: 'Alpsdake',
-    source: 'https://commons.wikimedia.org/wiki/File:Ciconia_boyciana_in_flight.JPG',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
-  },
-  {
-    id: 'silver-pheasant',
-    name: '白鹇',
-    english: 'SILVER PHEASANT',
-    description: '雄鸟披着细纹银羽，常在林下落叶间觅食。',
-    position: '62% center',
-    photographer: 'Emaruchi',
-    source: 'https://commons.wikimedia.org/wiki/File:The_Silver_Jewel_of_Phu_Khiao.jpg',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
-  }
-]
 const chatScripts = {
   'little-egret': ['你好呀，我是白鹭！', '我最喜欢在浅水边慢慢走，寻找小鱼小虾。', '在江西的湿地里，说不定你就能遇见我哦！'],
   'black-faced-spoonbill': ['喳，你好！我是黑脸琵鹭。', '我的嘴巴像一把小勺子，正好用来在泥滩里扫呀扫。', '冬天的鄱阳湖很温暖，是我每年都会想念的地方。'],
@@ -101,7 +47,6 @@ function App() {
   const [birds, setBirds] = useState([])
   const [active, setActive] = useState('home')
   const [selected, setSelected] = useState(null)
-  const [heroIndex, setHeroIndex] = useState(0)
   const [query, setQuery] = useState('')
   useEffect(() => {
     const hydrate = data => data.map(b => ({ ...b, image: localBirdImages[b.id] || b.image }))
@@ -111,50 +56,16 @@ function App() {
   }, [])
   const filtered = birds.filter(b => `${b.name}${b.latin}${b.tag}`.toLowerCase().includes(query.toLowerCase()))
   const displayBirds = birds.length ? birds : fallbackBirds
-  const heroSlide = realBirdSlides[heroIndex]
-  useEffect(() => {
-    const timer = window.setInterval(() => setHeroIndex(index => (index + 1) % realBirdSlides.length), 6200)
-    return () => window.clearInterval(timer)
-  }, [])
   const go = (id) => { setActive(id); window.scrollTo({ top:0, behavior:'smooth' }) }
   return <div className="app">
-    <header className="topbar">
+    <header className={active === 'home' ? 'topbar topbar-home' : 'topbar'}>
       <button className="brand" onClick={()=>go('home')}><span className="brand-mark"><Bird size={20}/></span><span>叽叽喳喳</span><small>JIJI ZHAZHA</small></button>
       <nav>{[['home','首页'],['atlas','鸟类图鉴'],['identify','AI识鸟'],['explore','江西探索']].map(([id,label])=><button key={id} className={active===id?'active':''} onClick={()=>go(id)}>{label}</button>)}</nav>
       <button className="field-note" onClick={()=>go('explore')}><MapPin size={15}/> 江西 · 观鸟手记</button>
     </header>
 
     {active==='home' && <main>
-      <section className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span></span> JIANGXI BIRDING FIELD GUIDE</div><h1>听见江西<br/><em>翅膀的回声</em></h1><p>从鄱阳湖的候鸟群落，到婺源溪谷的一抹蓝。<br/>用眼睛认识鸟，用心记住它们的家。</p><div className="hero-actions"><button className="primary" onClick={()=>go('atlas')}>进入鸟类图鉴 <ArrowUpRight size={17}/></button><button className="text-btn" onClick={()=>go('explore')}>开始探索 <ChevronRight size={17}/></button></div></div>
-        <div className="hero-art hero-carousel">
-          <div className="sun"></div>
-          <div className="hero-ring"></div>
-          <img key={heroSlide.id} className="hero-photo"
-            src={`/birds/hero/${heroSlide.id}.webp`}
-            style={{ objectPosition: heroSlide.position }}
-            alt={heroSlide.name}
-          />
-          <button className="carousel-arrow carousel-prev" onClick={() => setHeroIndex(index => (index - 1 + realBirdSlides.length) % realBirdSlides.length)} aria-label="上一只鸟">‹</button>
-          <button className="carousel-arrow carousel-next" onClick={() => setHeroIndex(index => (index + 1) % realBirdSlides.length)} aria-label="下一只鸟">›</button>
-          <div className="hero-caption">
-            <span>{String(heroIndex + 1).padStart(2, '0')} / {String(realBirdSlides.length).padStart(2, '0')}</span>
-            <b>{heroSlide.name}</b>
-            <small>{heroSlide.english}</small>
-            <p>{heroSlide.description}</p>
-            <div className="hero-credit">
-              <a href={heroSlide.source} target="_blank" rel="noreferrer" title="查看原图，站内照片已转为 WebP 并按屏幕裁切">摄影 · {heroSlide.photographer}</a>
-              <a href={heroSlide.licenseUrl} target="_blank" rel="noreferrer">{heroSlide.license}</a>
-            </div>
-          </div>
-          <div className="carousel-dots">
-            {realBirdSlides.map((slide, index) => (
-              <button key={slide.id} aria-current={index === heroIndex ? 'true' : undefined} onClick={() => setHeroIndex(index)} aria-label={`查看${slide.name}`}></button>
-            ))}
-          </div>
-          <div className="vertical-word">江西鸟类志</div>
-        </div>
-      </section>
+      <HomeHero onOpenAtlas={() => go('atlas')} />
       <AvatarGallery birds={displayBirds} />
       <section className="intro-strip"><div><span className="tiny-label">ABOUT THE GUIDE</span><h2>一册给江西的<br/><i>自然观察笔记</i></h2></div><p>我们记录羽毛的颜色、迁徙的方向，<br/>也记录每一次与自然相遇的心动。</p><div className="stats"><strong>08</strong><span>种常见鸟类</span><strong>03</strong><span>处观鸟地</span></div></section>
       <section className="preview"><div className="section-head"><div><span className="tiny-label">MEET THE BIRDS</span><h2>先认识几位<br/><i>江西朋友</i></h2></div><button className="text-btn" onClick={()=>go('atlas')}>查看全部图鉴 <ArrowUpRight size={17}/></button></div><div className="bird-grid mini">{displayBirds.slice(0,4).map(b=><BirdCard key={b.id} bird={b} onClick={()=>setSelected(b)}/>)}</div></section>
