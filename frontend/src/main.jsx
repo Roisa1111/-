@@ -4,7 +4,7 @@ import { ArrowUpRight, Bird, ChevronRight, Leaf, MapPin, Search, X } from 'lucid
 import IdentifyPage from './IdentifyPage.jsx'
 import './styles.css'
 import HomeHero from './HomeHero.jsx'
-import WuyuanExplorer from './WuyuanExplorer.jsx'
+import JiangxiExplorer from './JiangxiExplorer.jsx'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '')
 const API = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`
@@ -38,14 +38,10 @@ const chatScripts = {
   'red-billed-blue-magpie': ['嘿！红嘴蓝鹊来报到，山林今天很热闹。', '我喜欢和伙伴一起穿过枝叶，尾巴会在风里摇来摇去。', '如果听到清脆的叫声，那可能就是我们在集合。'],
   'mandarin-duck': ['你好呀，我是鸳鸯，溪谷里的彩色小伙伴。', '清澈的水面和安静的树影，是我最喜欢的地方。', '和喜欢的人一起看风景，连水波都会变温柔。']
 }
-const places = [
-  { name:'鄱阳湖', en:'Poyang Lake', text:'亚洲最大的淡水湖之一，冬季候鸟的天堂。', image:'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=85', birds:'东方白鹳 · 黑脸琵鹭' },
-  { name:'婺源', en:'Wuyuan', text:'青山、清溪和古村落交织的鸟类观察地。', image:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1000&q=85', birds:'翠鸟 · 红嘴蓝鹊' },
-  { name:'南矶湿地', en:'Nanji Wetland', text:'潮汐与草洲孕育的滨湖湿地生态。', image:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85', birds:'苍鹭 · 白鹭' }
-]
 function App() {
   const [birds, setBirds] = useState([])
   const [active, setActive] = useState('home')
+  const [exploreDestination, setExploreDestination] = useState(null)
   const [selected, setSelected] = useState(null)
   const [query, setQuery] = useState('')
   useEffect(() => {
@@ -56,9 +52,18 @@ function App() {
   }, [])
   const filtered = birds.filter(b => `${b.name}${b.latin}${b.tag}`.toLowerCase().includes(query.toLowerCase()))
   const displayBirds = birds.length ? birds : fallbackBirds
-  const go = (id) => { setActive(id); window.scrollTo({ top:0, behavior:'smooth' }) }
+  const chooseDestination = id => {
+    setExploreDestination(id)
+    window.scrollTo({ top: 0 })
+  }
+  const go = id => {
+    setActive(id)
+    if (id === 'explore') chooseDestination(null)
+    else window.scrollTo({ top:0, behavior:'smooth' })
+  }
+  const headerClass = ['topbar', active === 'home' && 'topbar-home', active === 'explore' && 'topbar-explore'].filter(Boolean).join(' ')
   return <div className="app">
-    <header className={active === 'home' ? 'topbar topbar-home' : 'topbar'}>
+    <header className={headerClass}>
       <button className="brand" onClick={()=>go('home')}><span className="brand-mark"><Bird size={20}/></span><span>叽叽喳喳</span><small>JIJI ZHAZHA</small></button>
       <nav>{[['home','首页'],['atlas','鸟类图鉴'],['identify','AI识鸟'],['explore','江西探索']].map(([id,label])=><button key={id} className={active===id?'active':''} onClick={()=>go(id)}>{label}</button>)}</nav>
       <button className="field-note" onClick={()=>go('explore')}><MapPin size={15}/> 江西 · 观鸟手记</button>
@@ -75,7 +80,11 @@ function App() {
 
     <IdentifyPage active={active === 'identify'} api={API} onSelect={id => setSelected(birds.find(bird => bird.id === id))} />
 
-    {active==='explore' && <WuyuanExplorer />}
+    {active==='explore' && <JiangxiExplorer
+      destinationId={exploreDestination}
+      onChoose={chooseDestination}
+      onBack={() => chooseDestination(null)}
+    />}
 
     <footer><div className="brand-footer"><span className="brand-mark"><Bird size={18}/></span><b>叽叽喳喳</b><small>江西鸟类科普交互志</small></div><span>把好奇心交给天空 © 2024</span></footer>
     {selected && <div className="modal-backdrop" onClick={()=>setSelected(null)}><article className="detail-modal" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setSelected(null)}><X size={20}/></button><img src={selected.image} alt={selected.name}/><div className="modal-content"><span className="tiny-label">{selected.tag}</span><h2>{selected.name}</h2><i>{selected.latin}</i><p>{selected.description}</p><div className="meta"><span><MapPin size={15}/> {selected.habitat}</span><span><Leaf size={15}/> {selected.season}</span></div></div></article></div>}
