@@ -309,10 +309,7 @@ function FeatureImage({ image, result, onRetry }) {
     </header>
     {image.url ? <figure>
       <img src={image.url} alt={`${name}的特征判断图`} />
-      <figcaption>
-        {result.features?.length > 0 && <span>本次识别特征 · {result.features.join('、')}</span>}
-        <small>Gemini 生成的示意图</small>
-      </figcaption>
+      {result.features?.length > 0 && <figcaption>本次识别特征 · {result.features.join('、')}</figcaption>}
     </figure> : <div className="feature-image-status">
       {image.pending ? <p role="status"><Sparkles size={18} />正在根据原图生成特征判断图…</p> : <>
         <p role="alert">{image.error}</p>

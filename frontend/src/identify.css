@@ -407,7 +407,6 @@
   border-radius: 4px;
 }
 
-.feature-image-panel figcaption,
 .feature-image-status,
 .feature-image-status p {
   display: flex;
@@ -417,14 +416,12 @@
 }
 
 .feature-image-panel figcaption {
-  justify-content: space-between;
   margin-top: 10px;
   color: var(--identify-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.feature-image-panel figcaption small { font-size: 12px; }
 .feature-image-status { min-height: 55px; color: var(--identify-muted); font-size: 13px; }
 .feature-image-status svg { color: var(--green); }
 
